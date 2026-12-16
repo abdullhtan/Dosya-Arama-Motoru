@@ -107,19 +107,25 @@ icerige_gore_ara() {
 
 
 # -------------------------------------------------------------
-# 6) Sonuçlardan seçilen bir dosyayı görüntüler
+# 6) Kaydedilen sonuç dosyalarını listeler, seçileni açar
 # -------------------------------------------------------------
 dosya_goruntule() {
-    if [ ${#SONUCLAR[@]} -eq 0 ]; then              # Önce arama yapılmamışsa
-        echo "Önce bir arama yapın."
+    if ! ls sonuclar_*.txt > /dev/null 2>&1; then   # Hiç kayıtlı dosya yoksa (ls hata verirse)
+        echo "Henüz kaydedilmiş bir dosya yok. Önce 7 ile kaydedin."
         return
     fi
 
-    read -p "Görüntülenecek dosyanın numarası: " no
-    if [[ "$no" =~ ^[0-9]+$ ]] && [ "$no" -ge 1 ] && [ "$no" -le ${#SONUCLAR[@]} ]; then   # Sayı mı ve listede var mı?
-        less "${SONUCLAR[$((no - 1))]}"             # Liste 1'den, dizi 0'dan başladığı için 1 çıkarıyoruz. less: dosyayı gösterir (çıkış: q)
+    echo "Kaydedilen dosyalar:"
+    ls sonuclar_*.txt                               # sonuclar_ ile başlayan .txt dosyalarını listele
+
+    read -e -p "Açmak istediğiniz dosyanın adı: " dosya   # -e: Tab tuşuyla dosya adını tamamlayabilirsiniz
+    if [ -f "$dosya" ]; then                        # -f: böyle bir dosya var mı?
+        echo "----------------------------------------"
+        cat "$dosya"                                # cat: dosyanın içini ekrana yazar
+        echo "----------------------------------------"
+        read -p "Menüye dönmek için Enter'a basın..."   # Kullanıcı okuyana kadar bekle
     else
-        echo "Geçersiz numara."
+        echo "Hata: '$dosya' diye bir dosya yok."
     fi
 }
 
@@ -156,7 +162,7 @@ while true; do                                      # Kullanıcı 0 seçene kada
     echo "3) Uzantıya göre ara"
     echo "4) Boyuta göre ara"
     echo "5) İçerikte geçen kelimeye göre ara"
-    echo "6) Sonuçlardan bir dosyayı görüntüle"
+    echo "6) Kaydedilen dosyaları görüntüle"
     echo "7) Sonuçları dosyaya kaydet"
     echo "0) Çıkış"
     read -p "Seçiminiz: " secim                     # Kullanıcının seçimini al
